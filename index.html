@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bloom 2027</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#c4136f">
+<meta name="claude:search" content="A private 2027 life planner with journals, a 21-day prayer programme, habit trackers, calendar, goals and vision board. Soft cream and blush design for phones.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff0f7;--card:#ffffff;--ink:#46163a;--soft:#8b3a70;--line:#ffc4e1;--blush:#ff6fb0;--brown:#c4136f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#2b0f2b;--card:#3f1840;--ink:#fff0f8;--soft:#f5b8e0;--line:#70306a;--blush:#d9368b;--brown:#ff8cc6;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#2b0f2b;--card:#3f1840;--ink:#fff0f8;--soft:#f5b8e0;--line:#70306a;--blush:#d9368b;--brown:#ff8cc6;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.6 Jost,sans-serif}
+body:before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding:10px 16px;border-bottom:1px solid var(--line)}
+main{max-width:720px;margin:auto;padding:16px}
+h1,h2,h3,summary{font-family:'Cormorant Garamond',serif;font-weight:600;line-height:1.2}
+h1{font-size:2.2rem;margin:8px 0}h2{font-size:1.9rem;border-bottom:2px solid var(--blush);padding-bottom:6px}h3{font-size:1.35rem;margin:28px 0 8px}
+input,textarea,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;max-width:100%}
+input:not([type=checkbox]),textarea,nav select{width:100%}textarea{min-height:84px;resize:vertical}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--brown);flex:none}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--brown)}
+label{display:block;margin:12px 0;color:var(--soft)}label.ck{display:flex;gap:10px;align-items:center;color:var(--ink);margin:8px 0}
+.row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 12px 12px;margin:10px 0}
+details{border-bottom:1px solid var(--line);padding:6px 0}summary{font-size:1.2rem;cursor:pointer;padding:6px 0}
+.bar{height:9px;background:var(--line);border-radius:9px;overflow:hidden;margin:2px 0 10px}.bar i{display:block;height:100%;background:var(--blush)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.cal button{padding:8px 0}
+.cal .has{background:var(--blush)}.cal .sel{border:2px solid var(--brown)}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.imgs img{width:100%;height:150px;object-fit:cover;border-radius:12px}
+h1,h2,h3,summary{color:var(--brown)}h2{border-image:linear-gradient(90deg,#ff5fa2,#b57bff,#ff9e7a) 1}button{background:linear-gradient(120deg,#ffd1e8,#e8d4ff);color:#46163a;border-color:transparent}.cal .has{background:var(--blush)}.row{border-left:5px solid var(--blush)}
+section{display:none}section.on{display:block}small{color:var(--soft)}
+main{padding-bottom:96px}#tabs{position:fixed;bottom:0;left:0;right:0;z-index:9;display:flex;gap:4px;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}#tabs button{flex:1;padding:8px 2px;font-size:.85rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.tiles button{min-height:64px}
+section.on{animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:translateX(14px)}}@media(prefers-reduced-motion:reduce){section.on{animation:none}}
+@media(min-width:900px){nav{position:fixed;left:0;top:0;bottom:0;width:250px;border:0;border-right:1px solid var(--line)}main{margin-left:250px;max-width:900px;padding:28px 40px}#tabs{display:none}}
+@media print{#tabs{display:none!important}main{margin:0}nav,button{display:none!important}section{display:block!important;break-before:page}body{background:#fff}}
+</style></head><body>
+<nav><select id="go" aria-label="Go to section"></select><small id="st">Opening your planner…</small></nav>
+<main id="m"></main>
+<script>
+let S={},db,ready=false,timer;
+const M='January February March April May June July August September October November December'.split(' ');
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const list=s=>s.split('|');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const $=id=>document.getElementById(id);
+function status(t){$('st').textContent=t}
+function save(){if(!ready)return;status('Saving…');clearTimeout(timer);timer=setTimeout(write,400)}
+function write(){clearTimeout(timer);if(!ready||!db)return;try{const t=db.transaction('s','readwrite');t.objectStore('s').put(S,'all');t.oncomplete=()=>status('Saved on this device');t.onerror=t.onabort=()=>status('Not saved. Copy a backup from the Dashboard.')}catch(e){status('Not saved. Copy a backup.')}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)write()});
+function field(k,label,type){const i=el(type?'input':'textarea',{value:S[k]||''});if(type)i.type=type;i.oninput=()=>{S[k]=i.value;save()};return el('label',{},label,i)}
+function check(k,label,after){const c=el('input',{type:'checkbox',checked:!!S[k]});c.onchange=()=>{S[k]=c.checked;save();after&&after()};return el('label',{className:'ck'},c,label)}
+function bar(label,n,of){const p=of?Math.min(100,Math.round(n/of*100)):0,i=el('i');i.style.width=p+'%';return el('div',{},el('div',{textContent:label+': '+p+'%'}),el('div',{className:'bar'},i))}
+function del(fn){const b=el('button',{textContent:'Delete'});b.onclick=()=>{if(b.armed)fn();else{b.armed=1;b.textContent='Tap again to delete'}};return b}
+/* blocks */
+const F=(t,l)=>(box,id)=>{box.append(el('h3',{textContent:t}));list(l).forEach(x=>box.append(field(id+t+x,x)))};
+const R=(t,cols,extra)=>(box,id)=>{const k=id+t,w=el('div');box.append(el('h3',{textContent:t}),w);
+const draw=()=>{w.textContent='';const rows=S[k]||[];if(extra)extra(w,rows);rows.forEach((r,n)=>{const d=el('div',{className:'row'});list(cols).forEach(c=>{const type=/^Date/.test(c)?'date':/USD|kg|cm|Hours|Minutes|Glasses/.test(c)?'number':'';const i=el(type||/Name|Title|Item|Word/.test(c)?'input':'textarea',{value:r[c]||''});if(type){i.type=type;i.step='any'}i.oninput=()=>{r[c]=i.value;save()};if(extra)i.onchange=draw;d.append(el('label',{},c,i))});d.append(del(()=>{rows.splice(n,1);save();draw()}));w.append(d)});const a=el('button',{textContent:'+ Add entry'});a.onclick=()=>{(S[k]=S[k]||[]).push({});save();draw()};w.append(a)};draw()};
+const C=(t,l)=>(box,id)=>{const k=id+t,w=el('div');box.append(el('h3',{textContent:t}),w);const draw=()=>{w.textContent='';list(l).forEach(x=>w.append(check(k+x,x)));(S[k]||[]).forEach((x,n)=>w.append(check(k+x,x),del(()=>{S[k].splice(n,1);delete S[k+x];save();draw()})));const i=el('input',{placeholder:'Add your own'}),a=el('button',{textContent:'+ Add'});a.onclick=()=>{const v=i.value.trim();if(v){(S[k]=S[k]||[]).push(v);save();draw()}};w.append(i,a)};draw()};
+const MO=(t,l)=>(box,id)=>{box.append(el('h3',{textContent:t}));M.forEach(m=>{const d=el('details',{},el('summary',{textContent:m}));list(l).forEach(x=>d.append(field(id+t+m+x,x)));box.append(d)})};
+/* altar */
+const days=`Psalm 51|Repentance and a renewed heart|What do I need to confess honestly? What would a renewed heart look like in me?|Confess one thing to God and write down one step of turning from it.
+Luke 15:11–32|Returning to the Father|Where have I drifted? How does the father's welcome change how I come back?|Pray as His daughter, without first trying to earn your way back.
+Revelation 2:1–5|Recovering my first love|What did I once do out of love for Jesus?|Restart one of those things today.
+John 15:1–17|Abiding in Christ|What pulls me from abiding? Where am I striving alone?|Pause three times today to talk with Him.
+Psalm 63|A hunger for God|What am I hungry for most?|Give your first ten phone minutes to this psalm.
+Matthew 6:5–13|Learning to pray|Which part of this prayer do I usually skip?|Pray through it line by line in your own words.
+James 4:7–10|Humility and surrender|What am I resisting God on?|Name it and hand it over aloud.
+Proverbs 3:5–6|Trusting God|Where am I leaning on my own understanding?|Ask for His direction before one decision.
+Romans 12:1–2|Transformation of the mind|What is shaping my thinking?|Swap 20 minutes of social media for Scripture.
+Galatians 5:16–25|Walking by the Spirit|Which fruit do I most need?|Practise that fruit with someone at home.
+Philippians 4:4–9|Overcoming anxiety|What worry keeps returning?|Turn it into a prayer with thanksgiving.
+Isaiah 40:28–31|Renewed strength|Where am I weary?|Rest for 15 minutes and ask Him for strength.
+Ephesians 6:10–18|Spiritual strength|Where am I under pressure? Which armour do I neglect?|Memorise one verse from today.
+Colossians 3:1–17|Godly character|What must I put off and put on?|Forgive or encourage one person.
+Jeremiah 29:11–13|Seeking God wholeheartedly (written first to Israel in exile)|What divides my heart?|Pray with your phone in another room.
+James 1:5–8|Asking for wisdom|Which decision needs wisdom?|Ask, then write what you sense and check it against Scripture.
+Psalm 37:3–7|Trusting God's timing|What am I rushing?|Do one faithful task and leave the timing to Him.
+Joshua 24:14–15|God at the centre of my home|What does my home revolve around?|Pray with or over your family.
+Proverbs 31:10–31|A woman of godly character|Which quality can grow in this season, without comparing?|Do one act of diligence or kindness.
+Matthew 6:25–34|Trusting God with my future|What about tomorrow frightens me?|Write it down and surrender it.
+Proverbs 16:1–9|Committing my plans to God|Which plans have I not yet given Him?|Commit your 2027 goals to Him one by one.`.split('\n').map(list);
+function altar(box){const w=el('div');box.append(el('h3',{textContent:'21 Days at the Altar'}),el('p',{textContent:'Not a food fast. Just showing up at the same time each day. Missed a day? Carry on from where you stopped. Grace, not guilt.'}),field('altarTime','My daily prayer time','time'),field('altarStart','Start date','date'),w);
+const prog=()=>{w.textContent='';w.append(bar('Days completed',days.filter((_,i)=>S['a'+i]).length,21))};prog();
+days.forEach(([ref,focus,q,act],i)=>{if(i%7==0)box.append(el('h3',{textContent:['Week 1: Returning to God','Week 2: Surrendering and spiritual growth','Week 3: Purpose, direction and consecration'][i/7]}));box.append(el('details',{},el('summary',{textContent:`Day ${i+1}: ${ref}`}),el('p',{},el('b',{textContent:'Prayer focus: '}),focus),field('aq'+i,'Reflect: '+q),field('ap'+i,'My personal prayer'),el('p',{},el('b',{textContent:'Today’s action: '}),act),check('a'+i,'Day completed',prog)))})}
+/* habits */
+const H=list('Prayer|Bible reading|Journaling|Reading books|Learning something new|Professional development|Exercise|Drinking water|Healthy eating|Sleeping on time|Reduced screen time|Family time');
+let today=new Date();if(today.getFullYear()<2027)today=new Date(2027,0,1);
+function habits(box){const d=el('input',{type:'date',value:iso(today)}),w=el('div');box.append(el('label',{},'Choose a date',d),w);
+const draw=()=>{const v=d.value||iso(today),x=new Date(v+'T12:00'),mon=new Date(x);mon.setDate(x.getDate()-(x.getDay()+6)%7);w.textContent='';
+[['Daily',v,H],['Weekly',iso(mon),list('Church or fellowship|Weekly spiritual reflection|Plan my week|Time with my husband')],['Monthly',v.slice(0,7),list('Monthly review|Budget review|Body measurements|Spiritual evaluation')]].forEach(([n,key,items])=>{const p=el('div'),up=()=>{p.textContent='';p.append(bar(n+' progress',items.filter(h=>S['h'+n+key+h]).length,items.length))};w.append(el('h3',{textContent:n+' habits'}),p);items.forEach(h=>w.append(check('h'+n+key+h,h,()=>{up();n=='Daily'&&month()})));up()});
+const mp=el('div');w.append(el('h3',{textContent:'This month, habit by habit'}),mp);var month=()=>{mp.textContent='';const n=new Date(x.getFullYear(),x.getMonth()+1,0).getDate();H.forEach(h=>mp.append(bar(h,[...Array(n)].filter((_,i)=>S['hDaily'+v.slice(0,8)+String(i+1).padStart(2,'0')+h]).length,n)))};month()};d.onchange=draw;draw()}
+/* calendar */
+const occurs=(e,s)=>e.date&&s>=e.date&&(s==e.date||e.rep=='Daily'||e.rep=='Weekly'&&new Date(s+'T12:00').getDay()==new Date(e.date+'T12:00').getDay()||e.rep=='Yearly'&&s.slice(5)==e.date.slice(5));
+const eventsOn=s=>(S.ev||[]).filter(e=>occurs(e,s)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+function calendar(box){let sel=iso(today),edit=null;const w=el('div');box.append(w);
+const draw=()=>{w.textContent='';const x=new Date(sel+'T12:00'),m=x.getMonth();const pick=el('select');M.forEach((n,i)=>pick.append(el('option',{value:i,textContent:n+' 2027',selected:i==m})));pick.onchange=()=>{sel=iso(new Date(2027,pick.value,1));edit=null;draw()};
+const g=el('div',{className:'cal'});list('Mo|Tu|We|Th|Fr|Sa|Su').forEach(n=>g.append(el('small',{textContent:n})));for(let i=(new Date(2027,m,1).getDay()+6)%7;i--;)g.append(el('span'));
+for(let n=1;n<=new Date(2027,m+1,0).getDate();n++){const s=iso(new Date(2027,m,n)),b=el('button',{textContent:n,className:(eventsOn(s).length?'has ':'')+(s==sel?'sel':'')});b.onclick=()=>{sel=s;edit=null;draw()};g.append(b)}
+const e=edit?{...edit}:{date:sel},f=el('div',{className:'row'});
+const inp=(label,key,type)=>{const i=el('input',{type,value:e[key]||''});i.oninput=()=>e[key]=i.value;f.append(el('label',{},label,i))};
+const sl=(label,key,o)=>{const s=el('select');list(o).forEach(v=>s.append(el('option',{textContent:v,selected:e[key]==v})));e[key]=e[key]||list(o)[0];s.onchange=()=>e[key]=s.value;f.append(el('label',{},label,s))};
+inp('Title','title','text');inp('Date','date','date');inp('Time','time','time');sl('Type','type','Appointment|Important date|Deadline|Birthday|Anniversary|Prayer|Study session|Personal goal');sl('Repeats','rep','Never|Daily|Weekly|Yearly');
+const ok=el('button',{textContent:edit?'Save changes':'Add event'});ok.onclick=()=>{if(!e.title||!e.date){ok.textContent='Add a title and date first';return}S.ev=S.ev||[];if(edit)Object.assign(edit,e);else S.ev.push(e);sel=e.date;edit=null;save();draw()};f.append(ok);
+w.append(pick,g,el('h3',{textContent:'This week'}));const mon=new Date(x);mon.setDate(x.getDate()-(x.getDay()+6)%7);
+for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const s=iso(d),row=el('div',{className:'row'},el('p',{textContent:d.toDateString().slice(0,10)}));eventsOn(s).forEach(ev=>{const b=el('button',{textContent:'Edit'});b.onclick=()=>{edit=ev;sel=s;draw()};row.append(el('p',{textContent:`${ev.time||''} ${ev.title} (${ev.type})`}),b,del(()=>{S.ev.splice(S.ev.indexOf(ev),1);edit=null;save();draw()}))});w.append(row)}
+w.append(el('h3',{textContent:'Daily schedule, '+x.toDateString()}),field('sch'+sel,'Morning to evening plan'),field('wk'+iso(mon),'Priorities for this week'),el('h3',{textContent:edit?'Edit event (changes every repeat)':'New event'}),f)};draw()}
+/* vision */
+function photos(box){const w=el('div',{className:'imgs'}),f=el('input',{type:'file',accept:'image/*',multiple:true});
+const draw=()=>{w.textContent='';(S.img||[]).forEach((src,n)=>w.append(el('div',{},el('img',{src,alt:'Vision photo'}),del(()=>{S.img.splice(n,1);save();draw()}))))};
+f.onchange=async()=>{for(const file of f.files){try{const b=await createImageBitmap(file),r=Math.min(1,900/Math.max(b.width,b.height)),c=el('canvas',{width:b.width*r,height:b.height*r});c.getContext('2d').drawImage(b,0,0,c.width,c.height);(S.img=S.img||[]).push(c.toDataURL('image/jpeg',.8))}catch(e){status('That photo could not be read. Try a JPG or PNG.')}}f.value='';save();draw()};box.append(el('h3',{textContent:'My vision photos'}),el('p',{},'Save pictures from Pinterest to your phone, then choose them below. ',el('a',{href:'https://www.pinterest.com/search/pins/?q=2027%20vision%20board%20feminine',target:'_blank',rel:'noopener',textContent:'Find ideas on Pinterest'})),f,w);draw()}
+/* dashboard */
+function dash(){const w=$('dash');if(!w)return;w.textContent='';const t=iso(today),n=(S.give||'').split('\n').filter(x=>x.trim()).length;
+w.append(bar('21 Days at the Altar',days.filter((_,i)=>S['a'+i]).length,21),bar('Habits on '+t,H.filter(h=>S['hDaily'+t+h]).length,12),bar('Thanksgiving list (20)',n,20));
+const g=(S['finSavings goals']||[]);g.forEach(r=>w.append(bar('Savings: '+(r['Goal name']||'goal'),+r['Saved USD']||0,+r['Target USD']||0)));
+w.append(el('p',{textContent:`Answered prayers: ${(S['godAnswered prayers']||[]).length} · Books completed: ${(S['devBooks completed']||[]).length}`}),el('h3',{textContent:'Coming up this week'}));
+for(let i=0;i<7;i++){const d=new Date(today);d.setDate(d.getDate()+i);eventsOn(iso(d)).forEach(e=>w.append(el('p',{textContent:d.toDateString().slice(0,10)+': '+e.title})))}}
+function home(box){box.append(el('h1',{textContent:'My 2027 headquarters'}),el('div',{id:'dash'}),el('h3',{textContent:'Open'}),el('div',{className:'tiles'},...P.slice(1).map(([id,t])=>el('button',{textContent:t.replace(/^\d+\. /,''),onclick:()=>location.hash=id}))),el('h3',{textContent:'Backup'}),el('p',{textContent:'Entries stay in this browser only. Once a week, copy a backup into your notes or email. Photos are not included.'}));
+const a=el('textarea',{placeholder:'Backup text appears here. To restore, paste it here.'}),c=el('button',{textContent:'Copy backup'}),r=el('button',{textContent:'Restore from box'});
+c.onclick=async()=>{a.value=JSON.stringify({...S,img:undefined});try{await navigator.clipboard.writeText(a.value);c.textContent='Copied'}catch(e){a.select();c.textContent='Select all and copy'}};
+r.onclick=()=>{try{Object.assign(S,JSON.parse(a.value));write();render();status('Restored')}catch(e){status('That backup text is incomplete.')}};box.append(a,c,r,el('h3',{textContent:'Backup file, photos included'}),el('button',{textContent:'Download backup',onclick:()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));el('a',{href:u,download:'bloom-2027-backup-'+iso(new Date())+'.json'}).click();setTimeout(()=>URL.revokeObjectURL(u),5000)}}),el('label',{},'Restore from a backup file',el('input',{type:'file',accept:'.json,application/json',onchange:async e=>{try{Object.assign(S,JSON.parse(await e.target.files[0].text()));write();render();status('Restored')}catch(x){status('That file is not a valid backup.')}}})),el('button',{textContent:'Print or save as PDF',onclick:()=>{document.querySelectorAll('details').forEach(d=>d.open=true);print()}}))}
+/* sections */
+const P=[
+['home','Dashboard',home],
+['vis','1. Vision board',F('My year','My theme for 2027|My scripture for the year|My declaration for 2027|Yearly goals and aspirations|My dream lifestyle'),photos,MO('Monthly vision','Vision for the month|Top three goals')],
+['god','2. My walk with God',altar,R('Daily prayer journal','Date|My prayer'),R('Bible reading tracker','Date|Name of book and chapters'),R('Bible study notes','Date|Name of passage|What it shows me about God|How I will respond'),R('Prayer requests','Date|Request'),R('Answered prayers','Date|How God answered'),R('Scripture memorisation','Item (reference)|Progress'),R('Thanksgiving journal','Date|Thank You, Lord, for'),R('Sermons and lessons','Date|Name of preacher or topic|Lesson learnt'),F('Prayers for my life','My marriage|My child|My career|My finances|My future'),R('Weekly reflections','Date|Where I saw God|Where I struggled'),MO('Monthly spiritual evaluation','How is my relationship with God?|What will I surrender next?')],
+['tg','3. Thanksgiving 2026',F('Looking back','Prayers God answered|Difficult situations I overcame|God’s provision|His protection|My marriage and family|My child|Education and opportunities|Lessons learnt|Unexpected blessings|Moments of God’s faithfulness'),(b)=>{const l=field('give','At least 20 things, one per line');l.querySelector('textarea').rows=22;b.append(l)}],
+['out','4. Leaving behind',C('Things I am leaving in 2026','Procrastination|Excessive social media|Inconsistency in prayer|Neglecting Bible reading|Comparing myself with other women|Negative self-talk|Fear of starting|Lack of discipline|Unnecessary distractions|Trying to control everything|Neglecting my personal development|Letting guilt stop me returning to God')],
+['in','5. Inviting into 2027',C('Things I am welcoming','Deeper intimacy with God|Spiritual maturity|Wisdom and discernment|Discipline and consistency|Intellectual development|Professional excellence|Financial independence|Entrepreneurship|Good health|A stronger marriage|Intentional motherhood|Confidence|Emotional maturity|Gratitude|Purpose and direction')],
+['hab','6. Habit tracker',habits],
+['dev','7. Personal development',R('Reading list','Title|Why read it'),R('Books completed','Title|Takeaway'),R('New things learnt','Date|What I learnt'),R('Vocabulary','Word|Meaning and my sentence'),F('Growth','General knowledge|Leadership|Communication skills|Financial literacy|Personal reflection')],
+['car','8. Career and education',F('Direction','Career goals (business, data, IT projects, NGOs)|Business and entrepreneurship goals|Skills to learn|CV to-do list|Interview preparation: my stories'),R('Courses and certifications','Name of course|Status'),R('Job applications','Date applied|Name of organisation|Role|Status'),R('Networking','Name|Where we met|Date to follow up'),R('Achievements','Date|Achievement'),R('Portfolio projects','Name of project|Skills shown|Next step')],
+['fin','9. Finances',R('Monthly budget','Item (month and category)|Budget USD|Actual USD'),R('Income and expenses','Date|Item|Income USD|Expense USD',(w,rows)=>{const s=c=>rows.reduce((a,r)=>a+(+r[c]||0),0);w.append(el('p',{textContent:`Total in $${s('Income USD').toFixed(2)}, out $${s('Expense USD').toFixed(2)}, left $${(s('Income USD')-s('Expense USD')).toFixed(2)}`}))}),R('Savings goals','Goal name|Target USD|Saved USD'),F('Growing','Investment learning|Financial milestones|Business ideas|Entrepreneurship plan')],
+['fit','10. Health and fitness',F('My start','Starting point|Why I want to feel stronger'),(b)=>b.append(el('p',{textContent:'Go gently: regular meals, more movement, enough sleep. No crash diets. Check with a clinic before starting, especially if breastfeeding or recently pregnant.'})),R('Weight tracker','Date|Weight kg'),R('Monthly measurements','Date|Waist cm|Hips cm|Chest cm'),R('Walking','Date|Minutes'),R('Water and sleep','Date|Glasses of water|Hours of sleep'),F('Plans','Home workouts (for example walks, squats, wall push-ups)|Meal plan for the week|Healthy eating habits'),MO('Health reflections','How do I feel in my body?')],
+['fam','11. Family and self',F('Home and heart','Marriage goals|Quality time with my husband|Motherhood goals|Family activities|Household organisation|Personal self-care'),MO('Family reflection','What went well at home?')],
+['cal','12. Calendar',calendar],
+['rev','13. Monthly reset',MO('Reset and review','What did I accomplish?|What did I learn?|How did I grow spiritually?|What habits did I keep?|What needs improvement?|What am I grateful for?|My priorities next month')],
+['end','14. Year-end reflection',...list('Spiritual|Intellectual|Professional|Financial|Physical|Personal').map(a=>F(a,'Who I was in January|Who I am now')),F('A closing word','What God did in me this year')]];
+function show(id){if(!P.some(p=>p[0]==id))id='home';document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==id));$('go').value=id;if(id=='home')dash();scrollTo(0,0)}
+function render(){const m=$('m'),go=$('go');m.textContent='';go.textContent='';P.forEach(([id,t,...blocks])=>{go.append(el('option',{value:id,textContent:t}));const s=el('section',{id},el('h2',{textContent:t}));m.append(s);blocks.forEach(b=>b(s,id))});show(location.hash.slice(1))}
+$('go').onchange=e=>{location.hash=e.target.value;show(e.target.value)};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+function start(msg){render();status(msg)}
+try{const o=indexedDB.open('planner2027',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=()=>start('Saving is unavailable in this browser.');
+o.onsuccess=()=>{db=o.result;const g=db.transaction('s').objectStore('s').get('all');g.onsuccess=()=>{S=g.result||{};ready=true;start('Your entries save automatically')};g.onerror=()=>start('Could not load saved entries. Reload before typing.')}}catch(e){start('Saving is unavailable in this browser.')}
+
+const tabs=el('div',{id:'tabs'});[['home','Home'],['god','Altar'],['hab','Habits'],['cal','Calendar'],['rev','Review']].forEach(([id,t])=>tabs.append(el('button',{textContent:t,onclick:()=>{location.hash=id;show(id)}})));document.body.append(tabs);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>status('Offline mode could not start.'));
+navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
+</script></body></html>
